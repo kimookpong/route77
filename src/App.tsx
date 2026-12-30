@@ -1,10 +1,13 @@
+import { GAME_CONFIG } from './game/config';
+import { getRoadCondition } from './game/roadConditions';
+import { calculateDeliveryReward, formatCountdown } from './game/economy';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Sky, Text } from '@react-three/drei';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 type Telemetry = { fuel:number; speed:number; distance:number; remaining:number; money:number; damage:number; road:string; traffic:string; message:string; delivered:boolean; failed:boolean };
-const initial:Telemetry = {fuel:70,speed:0,distance:0,remaining:180,money:0,damage:0,road:'ทางหลวง',traffic:'เบาบาง',message:'มุ่งหน้าไปยังจุดส่งสินค้า ตามป้าย ROUTE 401',delivered:false,failed:false};
+const initial:Telemetry = {fuel:GAME_CONFIG.startingFuelPercent,speed:0,distance:0,remaining:GAME_CONFIG.missionSeconds,money:0,damage:0,road:'ทางหลวง',traffic:'เบาบาง',message:'มุ่งหน้าไปยังจุดส่งสินค้า ตามป้าย ROUTE 401',delivered:false,failed:false};
 const keys = new Set<string>();
 function Car({x,z,color='#f4f7f8',scale=1}:{x:number;z:number;color?:string;scale?:number}) {
   return <group position={[x,0.5,z]} scale={scale}>
@@ -52,16 +55,15 @@ function World({onUpdate,reset}:{onUpdate:(v:Telemetry)=>void;reset:number}){
      const back=keys.has('s')||keys.has('arrowdown')||keys.has('brake');
      const left=keys.has('a')||keys.has('arrowleft')||keys.has('left');
      const right=keys.has('d')||keys.has('arrowright')||keys.has('right');
-     const rough=p.z < -125 && p.z > -156;
-     const city=p.z < -95;
-     const uphill=p.z < -108 && p.z > -135;
-     g.road=rough?'ถนนขรุขระ':uphill?'ทางลาดชัน':city?'ถนนเขตเมือง':'ทางหลวง';
-     g.traffic=city?'หนาแน่น':'เบาบาง';
-     const accel=forward&&g.fuel>0?(uphill?10:rough?12:17):back?-24:-8;
-     p.speed=THREE.MathUtils.clamp(p.speed+accel*dt,0,rough?13:city?17:24);
+     const road=getRoadCondition(p.z);
+     const rough=road.type==='rough';
+     g.road=road.label;
+     g.traffic=road.traffic;
+     const accel=forward&&g.fuel>0?road.acceleration:back?-24:-8;
+     p.speed=THREE.MathUtils.clamp(p.speed+accel*dt,0,road.speedLimit);
      p.z-=p.speed*dt;
      if(p.speed>1) p.x=THREE.MathUtils.clamp(p.x+((right?1:0)-(left?1:0))*dt*7,-5.3,5.3);
-     g.fuel=Math.max(0,g.fuel-p.speed*dt*(uphill?.024:rough?.020:.013));
+     g.fuel=Math.max(0,g.fuel-p.speed*dt*road.fuelMultiplier);
      if(rough&&p.speed>9){g.damage=Math.min(100,g.damage+dt*.45)}
      if(traffic.current && collisionCooldown.current<=0 && Math.abs(p.z-traffic.current.position.z)<3.5 && Math.abs(p.x-3.6)<2.2){p.speed=0;g.damage=Math.min(100,g.damage+18);g.remaining=Math.max(0,g.remaining-8);g.message='ชนรถคันหน้า! รถเสียหายและเสียเวลา 8 วินาที';collisionCooldown.current=3}
      collisionCooldown.current=Math.max(0,collisionCooldown.current-dt);
@@ -69,8 +71,8 @@ function World({onUpdate,reset}:{onUpdate:(v:Telemetry)=>void;reset:number}){
      g.distance=Math.max(0,Math.round((-p.z+5)*10)/10);
      g.remaining=Math.max(0,g.remaining-dt);
      if(g.fuel===0){p.speed=0;g.message='น้ำมันหมด! กดเริ่มใหม่เพื่อทดลองอีกครั้ง'}
-     if(p.z< -61 && p.z> -82 && p.x< -2.8 && p.speed<2 && g.fuel<100 && !fuelPaid.current){g.fuel=100;g.money-=120;fuelPaid.current=true;g.message='เติมน้ำมันเต็มถัง (-฿120) เดินทางต่อได้'}
-     if(p.z< -174){g.delivered=true;p.speed=0;g.money+=Math.round(600+g.remaining*4-g.damage*3);g.message='ส่งของสำเร็จ!'}
+     if(p.z< -61 && p.z> -82 && p.x< -2.8 && p.speed<2 && g.fuel<100 && !fuelPaid.current){g.fuel=100;g.money-=GAME_CONFIG.fuelStationPriceBaht;fuelPaid.current=true;g.message='เติมน้ำมันเต็มถัง (-฿120) เดินทางต่อได้'}
+     if(p.z< GAME_CONFIG.deliveryZ){g.delivered=true;p.speed=0;g.money+=calculateDeliveryReward(g.remaining,g.damage);g.message='ส่งของสำเร็จ!'}
      if(g.remaining<=0&&!g.delivered){g.failed=true;p.speed=0;g.message='หมดเวลาส่งสินค้า'}
    }
    if(car.current){car.current.position.set(p.x,0,p.z);car.current.rotation.y=THREE.MathUtils.lerp(car.current.rotation.y,((keys.has('a')||keys.has('left')) ? 0.12 : 0)-((keys.has('d')||keys.has('right')) ? 0.12 : 0),.08)}
@@ -123,7 +125,7 @@ export default function App(){
    <header><div><b className="logo">ROUTE<span>77</span></b><small>THAILAND DELIVERY SIMULATOR • PROTOTYPE</small></div><button className="restart" onClick={()=>{keys.clear();setReset(x=>x+1)}}>↻ เริ่มใหม่</button></header>
    <section className="dashboard">
      <div><span>ภารกิจ</span><strong>ส่งพัสดุ • นครศรีธรรมราช</strong></div>
-     <div><span>เวลาคงเหลือ</span><strong className={data.remaining<30?'danger':''}>{Math.floor(data.remaining/60).toString().padStart(2,'0')}:{Math.floor(data.remaining%60).toString().padStart(2,'0')}</strong></div>
+     <div><span>เวลาคงเหลือ</span><strong className={data.remaining<30?'danger':''}>{formatCountdown(data.remaining)}</strong></div>
      <div><span>ความเร็ว</span><strong>{data.speed} <em>km/h</em></strong></div>
      <div><span>น้ำมัน</span><strong className={data.fuel<15?'danger':''}>{Math.round(data.fuel)}%</strong></div>
      <div><span>ระยะทางที่ขับ</span><strong>{data.distance.toFixed(1)} <em>หน่วยเกม</em></strong></div>
