@@ -1,0 +1,5 @@
+import { GAME_CONFIG } from './config';
+export type Telemetry = { fuel:number; speed:number; distance:number; remaining:number; money:number; damage:number; road:string; traffic:string; message:string; delivered:boolean; failed:boolean };
+export function initialTelemetry(): Telemetry {
+  return { fuel:GAME_CONFIG.startingFuelPercent,speed:0,distance:0,remaining:GAME_CONFIG.missionSeconds,money:0,damage:0,road:'ทางหลวง',traffic:'เบาบาง',message:'มุ่งหน้าไปยังจุดส่งสินค้า ตามป้าย ROUTE 401',delivered:false,failed:false };
+}
