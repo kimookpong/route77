@@ -3,6 +3,8 @@ import { formatCountdown } from './game/economy';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Sky, Text } from '@react-three/drei';
 import { Car, Roadside } from './components/SceneObjects';
+import { DeliveryMotorcycle } from './components/DeliveryMotorcycle';
+import { GAME_CONFIG } from './game/config';
 import { pressedKeys as keys, useDrivingInput } from './game/input';
 import { initialTelemetry, type Telemetry } from './game/telemetry';
 import { createVehicleState, stepVehicle } from './game/vehiclePhysics';
@@ -20,6 +22,7 @@ function World({onUpdate,reset}:{onUpdate:(v:Telemetry)=>void;reset:number}){
  const collisionCooldown=useRef(0);
  const fuelPaid=useRef(false);
  const traffic=useRef<THREE.Group>(null);
+ const [riderMotion,setRiderMotion]=useState({speed:0,steer:0});
  useEffect(()=>{game.current={...initial};pos.current=createVehicleState();collisionCooldown.current=0;fuelPaid.current=false;onUpdate({...initial})},[reset,onUpdate]);
  useFrame((state,delta)=>{
    const dt=Math.min(delta,.05);const p=pos.current;const g=game.current;
@@ -36,7 +39,7 @@ function World({onUpdate,reset}:{onUpdate:(v:Telemetry)=>void;reset:number}){
      const next=pos.current;
      g.fuel=Math.max(0,g.fuel-next.speed*dt*road.fuelMultiplier);
      if(rough&&next.speed>9){g.damage=Math.min(100,g.damage+dt*.45)}
-     if(traffic.current && collisionCooldown.current<=0 && Math.abs(next.z-traffic.current.position.z)<3.5 && Math.abs(next.x-3.6)<2.2){next.speed=0;g.damage=Math.min(100,g.damage+18);g.remaining=Math.max(0,g.remaining-8);g.message='ชนรถคันหน้า! รถเสียหายและเสียเวลา 8 วินาที';collisionCooldown.current=3}
+     if(traffic.current && collisionCooldown.current<=0 && Math.abs(next.z-traffic.current.position.z)<3.5 && Math.abs(next.x-3.6)<2.2){next.speed=0;g.damage=Math.min(100,g.damage+18);g.remaining=Math.max(0,g.remaining-8);g.message='ชนรถคันหน้า! มอเตอร์ไซค์เสียหายและเสียเวลา 8 วินาที';collisionCooldown.current=3}
      collisionCooldown.current=Math.max(0,collisionCooldown.current-dt);
      g.speed=Math.round(next.speed*3.6);
      g.distance=Math.max(0,Math.round((-next.z+5)*10)/10);
@@ -48,11 +51,11 @@ function World({onUpdate,reset}:{onUpdate:(v:Telemetry)=>void;reset:number}){
      if(mission.status==='failed'){g.failed=true;next.speed=0;g.message='หมดเวลาส่งสินค้า'}
    }
    if(car.current){car.current.position.set(p.x,0,p.z);car.current.rotation.y=THREE.MathUtils.lerp(car.current.rotation.y,p.heading,.08)}
-   const target=new THREE.Vector3(p.x,8,p.z+17);
+   const target=new THREE.Vector3(p.x,5.4,p.z+11);
    camera.position.lerp(target,Math.min(1,dt*3));
-   camera.lookAt(p.x,1.5,p.z-11);
+   camera.lookAt(p.x,1.3,p.z-8);
    if(traffic.current)traffic.current.position.z=-45-(state.clock.elapsedTime*4)%110;
-   if(state.clock.elapsedTime-lastUI.current>.15){lastUI.current=state.clock.elapsedTime;onUpdate({...g})}
+   if(state.clock.elapsedTime-lastUI.current>.15){lastUI.current=state.clock.elapsedTime;onUpdate({...g});setRiderMotion({speed:p.speed,steer:(keys.has('d')||keys.has('right')?1:0)-(keys.has('a')||keys.has('left')?1:0)})}
  });
  return <>
    <color attach="background" args={['#a5d9f4']}/>
@@ -79,7 +82,7 @@ function World({onUpdate,reset}:{onUpdate:(v:Telemetry)=>void;reset:number}){
      <Text position={[0,4,0]} fontSize={.8} color="#123a36">DELIVERY</Text>
    </group>
    <group ref={traffic}><Car x={3.6} z={0} color="#d9564c" scale={.9}/></group>
-   <group ref={car}><Car x={0} z={0}/></group>
+   <group ref={car}><DeliveryMotorcycle speed={riderMotion.speed} steer={riderMotion.steer}/></group>
  </>;
 }
 export default function App(){
@@ -88,14 +91,14 @@ export default function App(){
  useDrivingInput();
  const hold=(key:string,label:string)=><button className="drive" onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);keys.add(key)}} onPointerUp={()=>keys.delete(key)} onPointerCancel={()=>keys.delete(key)} onLostPointerCapture={()=>keys.delete(key)}>{label}</button>;
  return <main>
-   <header><div><b className="logo">ROUTE<span>77</span></b><small>THAILAND DELIVERY SIMULATOR • PROTOTYPE</small></div><button className="restart" onClick={()=>{keys.clear();setReset(x=>x+1)}}>↻ เริ่มใหม่</button></header>
+   <header><div><b className="logo">ROUTE<span>77</span></b><small>THAILAND RIDER DELIVERY SIMULATOR • PROTOTYPE</small></div><button className="restart" onClick={()=>{keys.clear();setReset(x=>x+1)}}>↻ เริ่มใหม่</button></header>
    <section className="dashboard">
-     <div><span>ภารกิจ</span><strong>ส่งพัสดุ • นครศรีธรรมราช</strong></div>
+     <div><span>ภารกิจ</span><strong>ไรเดอร์ส่งพัสดุ • นครศรีธรรมราช</strong></div>
      <div><span>เวลาคงเหลือ</span><strong className={data.remaining<30?'danger':''}>{formatCountdown(data.remaining)}</strong></div>
      <div><span>ความเร็ว</span><strong>{data.speed} <em>km/h</em></strong></div>
      <div><span>น้ำมัน</span><strong className={data.fuel<15?'danger':''}>{Math.round(data.fuel)}%</strong></div>
      <div><span>ระยะทางที่ขับ</span><strong>{data.distance.toFixed(1)} <em>หน่วยเกม</em></strong></div>
-     <div><span>สภาพรถ</span><strong className={data.damage>50?'danger':''}>{Math.round(100-data.damage)}%</strong></div>
+     <div><span>สภาพมอเตอร์ไซค์</span><strong className={data.damage>50?'danger':''}>{Math.round(100-data.damage)}%</strong></div>
    </section>
    <div className="viewport"><Canvas shadows camera={{position:[0,8,22],fov:62}}><World onUpdate={setData} reset={reset}/></Canvas>
      <div className="hint">ROUTE 401 • สนามทดลอง (ไม่ใช่แผนที่ถนนจริง)</div>
