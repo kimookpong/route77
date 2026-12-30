@@ -20,3 +20,13 @@ Vehicle physics → real road data pipeline → terrain and signs → traffic si
 
 ## Data quality
 The current route, terrain, buildings, and signage are fictional prototype assets. Do not label them geographically accurate until source data has been validated. Future OSM-based data requires attribution and license review.
+
+## Rider motorcycle milestone
+- [x] Replace the player car with an original low-poly underbone-style motorcycle and helmeted delivery rider.
+- [x] Add insulated parcel box, headlamp and braking tail lamp.
+- [x] Animate wheels, steering, leaning and subtle suspension motion.
+- [x] Synchronize chase camera and vehicle model with the updated physics state.
+- [ ] Validate appearance, handling, and mobile performance in a browser playtest.
+- [ ] Replace prototype motorcycle physics with validated two-wheel dynamics and road-specific handling.
+
+**Release gate:** No merge to main or GitHub Pages deployment without owner approval.
