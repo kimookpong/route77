@@ -22,7 +22,7 @@ function World({onUpdate,reset}:{onUpdate:(v:Telemetry)=>void;reset:number}){
  const collisionCooldown=useRef(0);
  const fuelPaid=useRef(false);
  const traffic=useRef<THREE.Group>(null);
- const [riderMotion,setRiderMotion]=useState({speed:0,steer:0});
+ const [riderMotion,setRiderMotion]=useState({speed:0,steer:0,braking:false});
  useEffect(()=>{game.current={...initial};pos.current=createVehicleState();collisionCooldown.current=0;fuelPaid.current=false;onUpdate({...initial})},[reset,onUpdate]);
  useFrame((state,delta)=>{
    const dt=Math.min(delta,.05);const p=pos.current;const g=game.current;
@@ -50,12 +50,12 @@ function World({onUpdate,reset}:{onUpdate:(v:Telemetry)=>void;reset:number}){
      if(mission.status==='delivered'){g.delivered=true;next.speed=0;g.money+=mission.reward;g.message='ส่งของสำเร็จ!'}
      if(mission.status==='failed'){g.failed=true;next.speed=0;g.message='หมดเวลาส่งสินค้า'}
    }
-   if(car.current){car.current.position.set(p.x,0,p.z);car.current.rotation.y=THREE.MathUtils.lerp(car.current.rotation.y,p.heading,.08)}
-   const target=new THREE.Vector3(p.x,5.4,p.z+11);
+   if(car.current){car.current.position.set(pos.current.x,0,pos.current.z);car.current.rotation.y=THREE.MathUtils.lerp(car.current.rotation.y,pos.current.heading,.08)}
+   const target=new THREE.Vector3(pos.current.x,5.4,pos.current.z+11);
    camera.position.lerp(target,Math.min(1,dt*3));
-   camera.lookAt(p.x,1.3,p.z-8);
+   camera.lookAt(pos.current.x,1.3,pos.current.z-8);
    if(traffic.current)traffic.current.position.z=-45-(state.clock.elapsedTime*4)%110;
-   if(state.clock.elapsedTime-lastUI.current>.15){lastUI.current=state.clock.elapsedTime;onUpdate({...g});setRiderMotion({speed:p.speed,steer:(keys.has('d')||keys.has('right')?1:0)-(keys.has('a')||keys.has('left')?1:0)})}
+   if(state.clock.elapsedTime-lastUI.current>.15){lastUI.current=state.clock.elapsedTime;onUpdate({...g});setRiderMotion({speed:pos.current.speed,steer:(keys.has('d')||keys.has('right')?1:0)-(keys.has('a')||keys.has('left')?1:0),braking:keys.has('s')||keys.has('arrowdown')||keys.has('brake')})}
  });
  return <>
    <color attach="background" args={['#a5d9f4']}/>
@@ -82,7 +82,7 @@ function World({onUpdate,reset}:{onUpdate:(v:Telemetry)=>void;reset:number}){
      <Text position={[0,4,0]} fontSize={.8} color="#123a36">DELIVERY</Text>
    </group>
    <group ref={traffic}><Car x={3.6} z={0} color="#d9564c" scale={.9}/></group>
-   <group ref={car}><DeliveryMotorcycle speed={riderMotion.speed} steer={riderMotion.steer}/></group>
+   <group ref={car}><DeliveryMotorcycle speed={riderMotion.speed} steer={riderMotion.steer} braking={riderMotion.braking}/></group>
  </>;
 }
 export default function App(){
