@@ -3,41 +3,13 @@ import { getRoadCondition } from './game/roadConditions';
 import { calculateDeliveryReward, formatCountdown } from './game/economy';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Sky, Text } from '@react-three/drei';
+import { Car, Roadside } from './components/SceneObjects';
+import { pressedKeys as keys, useDrivingInput } from './game/input';
+import { initialTelemetry, type Telemetry } from './game/telemetry';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
-type Telemetry = { fuel:number; speed:number; distance:number; remaining:number; money:number; damage:number; road:string; traffic:string; message:string; delivered:boolean; failed:boolean };
-const initial:Telemetry = {fuel:GAME_CONFIG.startingFuelPercent,speed:0,distance:0,remaining:GAME_CONFIG.missionSeconds,money:0,damage:0,road:'ทางหลวง',traffic:'เบาบาง',message:'มุ่งหน้าไปยังจุดส่งสินค้า ตามป้าย ROUTE 401',delivered:false,failed:false};
-const keys = new Set<string>();
-function Car({x,z,color='#f4f7f8',scale=1}:{x:number;z:number;color?:string;scale?:number}) {
-  return <group position={[x,0.5,z]} scale={scale}>
-    <mesh castShadow position={[0,.5,0]}><boxGeometry args={[2.1,1.1,4.3]}/><meshStandardMaterial color={color}/></mesh>
-    <mesh castShadow position={[0,1.25,.35]}><boxGeometry args={[1.85,.8,2.25]}/><meshStandardMaterial color={color}/></mesh>
-    <mesh position={[0,1.32,-.81]}><boxGeometry args={[1.65,.55,.07]}/><meshStandardMaterial color="#24435c" roughness={0.15}/></mesh>
-    {[-1.1,1.1].map(a=>[-1.45,1.45].map(b=><mesh key={a+':'+b} position={[a,.1,b]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.47,.47,.24,16]}/><meshStandardMaterial color="#171b22"/></mesh>))}
-    {[-.75,.75].map(a=><mesh key={a} position={[a,.5,-2.17]}><boxGeometry args={[.38,.25,.08]}/><meshStandardMaterial color="#fce7a1" emissive="#c8a45b" emissiveIntensity={.35}/></mesh>)}
-  </group>;
-}
-function Sign({z,label,number}:{z:number;label:string;number:string}){
- return <group position={[-10,0,z]}>
-   <mesh position={[0,3,0]}><boxGeometry args={[.14,6,.14]}/><meshStandardMaterial color="#b8c2ca"/></mesh>
-   <mesh position={[0,5.5,0]}><boxGeometry args={[5,1.8,.2]}/><meshStandardMaterial color="#16734d"/></mesh>
-   <Text position={[0,5.7,.14]} fontSize={.44} color="white" anchorX="center">{label}</Text>
-   <Text position={[0,5.1,.14]} fontSize={.38} color="#f9e17d" anchorX="center">ROUTE {number}</Text>
- </group>
-}
-function Roadside(){
- const items = Array.from({length:40},(_,i)=>i);
- return <>{items.map(i=><group key={i}>
-   {[-1,1].map(side=><group key={side} position={[side*(16+(i%3)*4),0,16-i*14]}>
-      <mesh position={[0,1.5,0]} castShadow><cylinderGeometry args={[.24,.38,3,7]}/><meshStandardMaterial color="#765339"/></mesh>
-      <mesh position={[0,4,0]} castShadow><coneGeometry args={[2.4,5.5,7]}/><meshStandardMaterial color={i%4===0?'#3c854c':'#2c6e43'}/></mesh>
-   </group>)}
- </group>)}
- <Sign z={-24} label="NAKHON SI THAMMARAT" number="401"/>
- <Sign z={-112} label="DELIVERY AHEAD" number="401"/>
- </>;
-}
+const initial = initialTelemetry();
 function World({onUpdate,reset}:{onUpdate:(v:Telemetry)=>void;reset:number}){
  const car=useRef<THREE.Group>(null);
  const {camera}=useThree();
@@ -113,13 +85,7 @@ function World({onUpdate,reset}:{onUpdate:(v:Telemetry)=>void;reset:number}){
 export default function App(){
  const [data,setData]=useState<Telemetry>(initial);
  const [reset,setReset]=useState(0);
- useEffect(()=>{
-   const down=(e:KeyboardEvent)=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys.add(k)};
-   const up=(e:KeyboardEvent)=>keys.delete(e.key.toLowerCase());
-   window.addEventListener('keydown',down);window.addEventListener('keyup',up);
-   const blur=()=>keys.clear();window.addEventListener('blur',blur);
-   return ()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur)}
- },[]);
+ useDrivingInput();
  const hold=(key:string,label:string)=><button className="drive" onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);keys.add(key)}} onPointerUp={()=>keys.delete(key)} onPointerCancel={()=>keys.delete(key)} onLostPointerCapture={()=>keys.delete(key)}>{label}</button>;
  return <main>
    <header><div><b className="logo">ROUTE<span>77</span></b><small>THAILAND DELIVERY SIMULATOR • PROTOTYPE</small></div><button className="restart" onClick={()=>{keys.clear();setReset(x=>x+1)}}>↻ เริ่มใหม่</button></header>
