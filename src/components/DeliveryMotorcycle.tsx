@@ -14,7 +14,7 @@ export function DeliveryMotorcycle({ speed = 0, steer = 0 }: { speed?: number; s
   return <group>
     {/* Two narrow motorcycle wheels, with visible hubs and tires. */}
     {[-0.93, 0.93].map((z, i) => <group key={z} ref={el => { if (el) wheels.current[i] = el; }} position={[0, 0.39, z]}>
-      <mesh rotation={[0, 0, Math.PI / 2]} castShadow><torusGeometry args={[0.34, 0.09, 10, 22]}/><meshStandardMaterial color="#191e25" roughness={0.9}/></mesh>
+      <mesh rotation={[0, Math.PI / 2, 0]} castShadow><torusGeometry args={[0.34, 0.09, 10, 22]}/><meshStandardMaterial color="#191e25" roughness={0.9}/></mesh>
       <mesh rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.10, 0.10, 0.17, 16]}/><meshStandardMaterial color="#aab5bd" metalness={0.6}/></mesh>
       <mesh rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.27, 0.27, 0.025, 16]}/><meshStandardMaterial color="#5e6973" wireframe/></mesh>
     </group>)}
