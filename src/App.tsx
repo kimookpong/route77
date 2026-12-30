@@ -63,7 +63,7 @@ function World({onUpdate,reset}:{onUpdate:(v:Telemetry)=>void;reset:number}){
      if(p.z< -174){g.delivered=true;p.speed=0;g.money=Math.round(600+g.remaining*4);g.message='ส่งของสำเร็จ!'}
      if(g.remaining<=0&&!g.delivered){g.failed=true;p.speed=0;g.message='หมดเวลาส่งสินค้า'}
    }
-   if(car.current){car.current.position.set(p.x,0,p.z);car.current.rotation.y=THREE.MathUtils.lerp(car.current.rotation.y,(keys.has('a')||keys.has('left')?.12:0)-(keys.has('d')||keys.has('right')?.12:0),.08)}
+   if(car.current){car.current.position.set(p.x,0,p.z);car.current.rotation.y=THREE.MathUtils.lerp(car.current.rotation.y,((keys.has('a')||keys.has('left')) ? 0.12 : 0)-((keys.has('d')||keys.has('right')) ? 0.12 : 0),.08)}
    const target=new THREE.Vector3(p.x,8,p.z+17);
    camera.position.lerp(target,Math.min(1,dt*3));
    camera.lookAt(p.x,1.5,p.z-11);
