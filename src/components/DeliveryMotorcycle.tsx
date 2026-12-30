@@ -4,14 +4,21 @@ import * as THREE from 'three';
 
 /** Original low-poly step-through delivery motorcycle, inspired by common Thai commuter bikes.
  * No manufacturer or delivery-platform logos are used. Forward points toward negative Z. */
-export function DeliveryMotorcycle({ speed = 0, steer = 0 }: { speed?: number; steer?: number }) {
+export function DeliveryMotorcycle({ speed = 0, steer = 0, braking = false }: { speed?: number; steer?: number; braking?: boolean }) {
   const wheels = useRef<THREE.Group[]>([]);
   const handle = useRef<THREE.Group>(null);
+  const body = useRef<THREE.Group>(null);
+  const suspension = useRef(0);
   useFrame((_, delta) => {
     wheels.current.forEach(w => { if (w) w.rotation.x -= Math.min(delta, 0.05) * speed / 0.34; });
     if (handle.current) handle.current.rotation.y = THREE.MathUtils.lerp(handle.current.rotation.y, steer * 0.3, 0.15);
+    if (body.current) {
+      body.current.rotation.z = THREE.MathUtils.lerp(body.current.rotation.z, -steer * Math.min(speed / 14, 1) * 0.17, 0.12);
+      suspension.current += delta * (2 + speed * 0.65);
+      body.current.position.y = Math.sin(suspension.current) * Math.min(speed / 80, 0.045);
+    }
   });
-  return <group>
+  return <group ref={body}>
     {/* Two narrow motorcycle wheels, with visible hubs and tires. */}
     {[-0.93, 0.93].map((z, i) => <group key={z} ref={el => { if (el) wheels.current[i] = el; }} position={[0, 0.39, z]}>
       <mesh rotation={[0, Math.PI / 2, 0]} castShadow><torusGeometry args={[0.34, 0.09, 10, 22]}/><meshStandardMaterial color="#191e25" roughness={0.9}/></mesh>
@@ -30,7 +37,7 @@ export function DeliveryMotorcycle({ speed = 0, steer = 0 }: { speed?: number; s
       <mesh position={[0,1.45,-0.03]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.065,0.065,0.9,10]}/><meshStandardMaterial color="#2b333a"/></mesh>
       <mesh position={[0,1.02,-0.25]}><boxGeometry args={[0.36,0.28,0.15]}/><meshStandardMaterial color="#f6f1c6" emissive="#ffdf8b" emissiveIntensity={0.35}/></mesh>
     </group>
-    <mesh position={[0,0.95,1.02]}><boxGeometry args={[0.34,0.13,0.10]}/><meshStandardMaterial color="#c9313d" emissive="#a51d29" emissiveIntensity={0.25}/></mesh>
+    <mesh position={[0,0.95,1.02]}><boxGeometry args={[0.34,0.13,0.10]}/><meshStandardMaterial color="#c9313d" emissive="#e71d29" emissiveIntensity={braking ? 2.5 : 0.25}/></mesh>
     {/* Rider: helmet, jacket, gloves, trousers, shoes. */}
     <mesh castShadow position={[0,1.58,0.37]} rotation={[-0.15,0,0]}><capsuleGeometry args={[0.27,0.62,6,10]}/><meshStandardMaterial color="#ee8b22" roughness={0.9}/></mesh>
     <mesh castShadow position={[0,2.15,0.27]}><sphereGeometry args={[0.25,16,12]}/><meshStandardMaterial color="#f8b12e"/></mesh>
