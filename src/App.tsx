@@ -1,11 +1,12 @@
-import { GAME_CONFIG } from './game/config';
 import { getRoadCondition } from './game/roadConditions';
-import { calculateDeliveryReward, formatCountdown } from './game/economy';
+import { formatCountdown } from './game/economy';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Sky, Text } from '@react-three/drei';
 import { Car, Roadside } from './components/SceneObjects';
 import { pressedKeys as keys, useDrivingInput } from './game/input';
 import { initialTelemetry, type Telemetry } from './game/telemetry';
+import { createVehicleState, stepVehicle } from './game/vehiclePhysics';
+import { evaluateMission } from './game/missionRules';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
@@ -14,12 +15,12 @@ function World({onUpdate,reset}:{onUpdate:(v:Telemetry)=>void;reset:number}){
  const car=useRef<THREE.Group>(null);
  const {camera}=useThree();
  const game=useRef({...initial});
- const pos=useRef({x:0,z:5,speed:0});
+ const pos=useRef(createVehicleState());
  const lastUI=useRef(0);
  const collisionCooldown=useRef(0);
  const fuelPaid=useRef(false);
  const traffic=useRef<THREE.Group>(null);
- useEffect(()=>{game.current={...initial};pos.current={x:0,z:5,speed:0};collisionCooldown.current=0;fuelPaid.current=false;onUpdate({...initial})},[reset,onUpdate]);
+ useEffect(()=>{game.current={...initial};pos.current=createVehicleState();collisionCooldown.current=0;fuelPaid.current=false;onUpdate({...initial})},[reset,onUpdate]);
  useFrame((state,delta)=>{
    const dt=Math.min(delta,.05);const p=pos.current;const g=game.current;
    if(!g.delivered&&!g.failed){
@@ -31,23 +32,22 @@ function World({onUpdate,reset}:{onUpdate:(v:Telemetry)=>void;reset:number}){
      const rough=road.type==='rough';
      g.road=road.label;
      g.traffic=road.traffic;
-     const accel=forward&&g.fuel>0?road.acceleration:back?-24:-8;
-     p.speed=THREE.MathUtils.clamp(p.speed+accel*dt,0,road.speedLimit);
-     p.z-=p.speed*dt;
-     if(p.speed>1) p.x=THREE.MathUtils.clamp(p.x+((right?1:0)-(left?1:0))*dt*7,-5.3,5.3);
-     g.fuel=Math.max(0,g.fuel-p.speed*dt*road.fuelMultiplier);
-     if(rough&&p.speed>9){g.damage=Math.min(100,g.damage+dt*.45)}
-     if(traffic.current && collisionCooldown.current<=0 && Math.abs(p.z-traffic.current.position.z)<3.5 && Math.abs(p.x-3.6)<2.2){p.speed=0;g.damage=Math.min(100,g.damage+18);g.remaining=Math.max(0,g.remaining-8);g.message='ชนรถคันหน้า! รถเสียหายและเสียเวลา 8 วินาที';collisionCooldown.current=3}
+     pos.current=stepVehicle(p,{accelerate:forward,brake:back,steer:(right?1:0)-(left?1:0)},dt,g.fuel>0);
+     const next=pos.current;
+     g.fuel=Math.max(0,g.fuel-next.speed*dt*road.fuelMultiplier);
+     if(rough&&next.speed>9){g.damage=Math.min(100,g.damage+dt*.45)}
+     if(traffic.current && collisionCooldown.current<=0 && Math.abs(next.z-traffic.current.position.z)<3.5 && Math.abs(next.x-3.6)<2.2){next.speed=0;g.damage=Math.min(100,g.damage+18);g.remaining=Math.max(0,g.remaining-8);g.message='ชนรถคันหน้า! รถเสียหายและเสียเวลา 8 วินาที';collisionCooldown.current=3}
      collisionCooldown.current=Math.max(0,collisionCooldown.current-dt);
-     g.speed=Math.round(p.speed*3.6);
-     g.distance=Math.max(0,Math.round((-p.z+5)*10)/10);
+     g.speed=Math.round(next.speed*3.6);
+     g.distance=Math.max(0,Math.round((-next.z+5)*10)/10);
      g.remaining=Math.max(0,g.remaining-dt);
-     if(g.fuel===0){p.speed=0;g.message='น้ำมันหมด! กดเริ่มใหม่เพื่อทดลองอีกครั้ง'}
-     if(p.z< -61 && p.z> -82 && p.x< -2.8 && p.speed<2 && g.fuel<100 && !fuelPaid.current){g.fuel=100;g.money-=GAME_CONFIG.fuelStationPriceBaht;fuelPaid.current=true;g.message='เติมน้ำมันเต็มถัง (-฿120) เดินทางต่อได้'}
-     if(p.z< GAME_CONFIG.deliveryZ){g.delivered=true;p.speed=0;g.money+=calculateDeliveryReward(g.remaining,g.damage);g.message='ส่งของสำเร็จ!'}
-     if(g.remaining<=0&&!g.delivered){g.failed=true;p.speed=0;g.message='หมดเวลาส่งสินค้า'}
+     if(g.fuel===0){next.speed=0;g.message='น้ำมันหมด! กดเริ่มใหม่เพื่อทดลองอีกครั้ง'}
+     if(next.z< -61 && next.z> -82 && next.x< -2.8 && next.speed<2 && g.fuel<100 && !fuelPaid.current){g.fuel=100;g.money-=GAME_CONFIG.fuelStationPriceBaht;fuelPaid.current=true;g.message='เติมน้ำมันเต็มถัง (-฿120) เดินทางต่อได้'}
+     const mission=evaluateMission(next.z,g.remaining,g.damage);
+     if(mission.status==='delivered'){g.delivered=true;next.speed=0;g.money+=mission.reward;g.message='ส่งของสำเร็จ!'}
+     if(mission.status==='failed'){g.failed=true;next.speed=0;g.message='หมดเวลาส่งสินค้า'}
    }
-   if(car.current){car.current.position.set(p.x,0,p.z);car.current.rotation.y=THREE.MathUtils.lerp(car.current.rotation.y,((keys.has('a')||keys.has('left')) ? 0.12 : 0)-((keys.has('d')||keys.has('right')) ? 0.12 : 0),.08)}
+   if(car.current){car.current.position.set(p.x,0,p.z);car.current.rotation.y=THREE.MathUtils.lerp(car.current.rotation.y,p.heading,.08)}
    const target=new THREE.Vector3(p.x,8,p.z+17);
    camera.position.lerp(target,Math.min(1,dt*3));
    camera.lookAt(p.x,1.5,p.z-11);
