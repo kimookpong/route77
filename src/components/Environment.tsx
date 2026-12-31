@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { courseBounds, groundAt, roadPose, nearestRoad } from '../game/course';
+import { courseBounds, groundAt, roadPose, nearestRoad, BRANCH_START_Z } from '../game/course';
 
 function rng(seed:number){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
 export function useSurfaceTexture(kind:'asphalt'|'grass'){
@@ -68,7 +68,7 @@ export function Forest(){
 }
 export function RoadProps(){
   const posts=useRef<THREE.InstancedMesh>(null),rails=useRef<THREE.InstancedMesh>(null);
-  const pieces=useMemo(()=>Array.from({length:122},(_,i)=>18-i*1.9).flatMap(z=>[-1,1].filter(side=>!((z>-87&&z<-58&&side===-1)||(z>-195&&z<-165&&side===1))).map(side=>({z,side}))),[]);
+  const pieces=useMemo(()=>Array.from({length:122},(_,i)=>18-i*1.9).flatMap(z=>[-1,1].filter(side=>!((z>-87&&z<-58&&side===-1)||(z>-195&&z<-165&&side===1)||(Math.abs(z-BRANCH_START_Z)<10&&side===1))).map(side=>({z,side}))),[]);
   useEffect(()=>{
     const o=new THREE.Object3D();
     pieces.forEach(({z,side},i)=>{

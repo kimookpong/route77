@@ -28,13 +28,15 @@ npm run build
 - W / Up: accelerate
 - S / Down: brake
 - A / Left and D / Right: steer
+- Q / E: straight / right at the signed intersection (touch buttons appear at the junction).
+- Switch rider and chase views, and 3D / LITE rendering, using the HUD.
 - Touch controls are shown below the game on mobile.
 - Start the mission when ready; Esc pauses it. Stop in the green bay on the left side of the road to refuel.
 - Brake to a stop in the gold delivery bay on the right before the countdown reaches zero. The prototype supports both WebGL 2 (3D) and a lightweight perspective Canvas 2D renderer.
 
 ## Current status
 
-This is an **early playable prototype** with a real Highway 401 pilot centerline, arcade motorcycle and simulated traffic, meaningful fuel consumption, timed delivery, damage and locally saved delivery records. The pilot uses a real OSM Route 401 corridor and sampled Copernicus DEM heights; signs, station structure, terrain away from the centerline, delivery point and traffic are procedural. The complete national road network, official signs, tambon-level destinations and detailed steering physics remain future stages.
+Alpha 0.4 is an **early playable prototype**: a real Highway 401 corridor and a connected OSM road branch toward Khao Sok National Park HQ in Khlong Sok subdistrict. Select a mission, follow physical road signs, refuel, choose the intersection and stop at the correct bay; no GPS navigation or minimap. The scene-first rider HUD and cockpit share live telemetry in both WebGL and Canvas 2D. The original highway training mission remains available. The national road graph, free-form junction navigation/U-turns, surveyed building/road assets, verified live traffic and complete tambon coverage are future stages. See [Alpha 0.4 notes](docs/ALPHA_04.md).
 
 ## Game design
 

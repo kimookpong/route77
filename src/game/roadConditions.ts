@@ -3,7 +3,8 @@ import elevation from '../data/route401-elevation.json';
 /** Traffic and surface challenges are game simulation, not live road conditions. */
 export type RoadType = 'highway' | 'city' | 'hill' | 'rough';
 export type RoadCondition = { type: RoadType; label: string; traffic: 'เบาบาง' | 'หนาแน่น'; acceleration: number; speedLimit: number; fuelMultiplier: number };
-export function getRoadCondition(z: number): RoadCondition {
+export function getRoadCondition(z: number, route: 'highway'|'park'='highway'): RoadCondition {
+  if(route==='park') return {type:'city',label:'ถนนเข้าสู่เขาสก',traffic:'เบาบาง',acceleration:12,speedLimit:13,fuelMultiplier:.49};
   if (z <= -125 && z > -156) return { type: 'rough', label: 'พื้นขรุขระ (จำลอง)', traffic: 'หนาแน่น', acceleration: 12, speedLimit: 13, fuelMultiplier: 0.64 };
   if (z <= -108 && z > -125) return { type: 'hill', label: 'ทางลาดชัน', traffic: 'หนาแน่น', acceleration: 10, speedLimit: 17, fuelMultiplier: 0.72 };
   if (z <= -95) return { type: 'city', label: 'เขตชุมชน (จำลอง)', traffic: 'หนาแน่น', acceleration: 17, speedLimit: 17, fuelMultiplier: 0.53 };

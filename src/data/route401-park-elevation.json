@@ -1,0 +1,222 @@
+{
+  "source": "https://open-meteo.com/en/docs/elevation-api",
+  "dataset": "Copernicus DEM GLO-90",
+  "samples": [
+    {
+      "nodeId": "608188203",
+      "elevationMeters": 89.0
+    },
+    {
+      "nodeId": "608188454",
+      "elevationMeters": 86.0
+    },
+    {
+      "nodeId": "4980610821",
+      "elevationMeters": 86.0
+    },
+    {
+      "nodeId": "608188451",
+      "elevationMeters": 86.0
+    },
+    {
+      "nodeId": "4980596019",
+      "elevationMeters": 86.0
+    },
+    {
+      "nodeId": "608188447",
+      "elevationMeters": 86.0
+    },
+    {
+      "nodeId": "608188444",
+      "elevationMeters": 95.0
+    },
+    {
+      "nodeId": "608188441",
+      "elevationMeters": 103.0
+    },
+    {
+      "nodeId": "3203320297",
+      "elevationMeters": 103.0
+    },
+    {
+      "nodeId": "608188421",
+      "elevationMeters": 91.0
+    },
+    {
+      "nodeId": "608188418",
+      "elevationMeters": 86.0
+    },
+    {
+      "nodeId": "608188414",
+      "elevationMeters": 86.0
+    },
+    {
+      "nodeId": "608188408",
+      "elevationMeters": 80.0
+    },
+    {
+      "nodeId": "608188405",
+      "elevationMeters": 93.0
+    },
+    {
+      "nodeId": "702796878",
+      "elevationMeters": 93.0
+    },
+    {
+      "nodeId": "1561651374",
+      "elevationMeters": 93.0
+    },
+    {
+      "nodeId": "608188401",
+      "elevationMeters": 98.0
+    },
+    {
+      "nodeId": "608188399",
+      "elevationMeters": 98.0
+    },
+    {
+      "nodeId": "663656739",
+      "elevationMeters": 94.0
+    },
+    {
+      "nodeId": "702796883",
+      "elevationMeters": 94.0
+    },
+    {
+      "nodeId": "608188387",
+      "elevationMeters": 88.0
+    },
+    {
+      "nodeId": "608188383",
+      "elevationMeters": 85.0
+    },
+    {
+      "nodeId": "608188380",
+      "elevationMeters": 85.0
+    },
+    {
+      "nodeId": "608188377",
+      "elevationMeters": 79.0
+    },
+    {
+      "nodeId": "608188373",
+      "elevationMeters": 72.0
+    },
+    {
+      "nodeId": "608189847",
+      "elevationMeters": 72.0
+    },
+    {
+      "nodeId": "608188369",
+      "elevationMeters": 68.0
+    },
+    {
+      "nodeId": "3196919940",
+      "elevationMeters": 67.0
+    },
+    {
+      "nodeId": "608188366",
+      "elevationMeters": 67.0
+    },
+    {
+      "nodeId": "1561648216",
+      "elevationMeters": 67.0
+    },
+    {
+      "nodeId": "608188362",
+      "elevationMeters": 67.0
+    },
+    {
+      "nodeId": "4980610848",
+      "elevationMeters": 66.0
+    },
+    {
+      "nodeId": "663820538",
+      "elevationMeters": 66.0
+    },
+    {
+      "nodeId": "608188356",
+      "elevationMeters": 66.0
+    },
+    {
+      "nodeId": "702876375",
+      "elevationMeters": 65.0
+    },
+    {
+      "nodeId": "2599151461",
+      "elevationMeters": 65.0
+    },
+    {
+      "nodeId": "2599142843",
+      "elevationMeters": 65.0
+    },
+    {
+      "nodeId": "608188349",
+      "elevationMeters": 67.0
+    },
+    {
+      "nodeId": "2599151462",
+      "elevationMeters": 71.0
+    },
+    {
+      "nodeId": "2599151463",
+      "elevationMeters": 71.0
+    },
+    {
+      "nodeId": "2599142414",
+      "elevationMeters": 71.0
+    },
+    {
+      "nodeId": "608188345",
+      "elevationMeters": 72.0
+    },
+    {
+      "nodeId": "1427082049",
+      "elevationMeters": 75.0
+    },
+    {
+      "nodeId": "3967987764",
+      "elevationMeters": 75.0
+    },
+    {
+      "nodeId": "2599151465",
+      "elevationMeters": 75.0
+    },
+    {
+      "nodeId": "1427081180",
+      "elevationMeters": 75.0
+    },
+    {
+      "nodeId": "6386698872",
+      "elevationMeters": 75.0
+    },
+    {
+      "nodeId": "6386698879",
+      "elevationMeters": 75.0
+    },
+    {
+      "nodeId": "6386698880",
+      "elevationMeters": 75.0
+    },
+    {
+      "nodeId": "6386698881",
+      "elevationMeters": 75.0
+    },
+    {
+      "nodeId": "6386700086",
+      "elevationMeters": 75.0
+    },
+    {
+      "nodeId": "6386700087",
+      "elevationMeters": 75.0
+    },
+    {
+      "nodeId": "1427082051",
+      "elevationMeters": 75.0
+    },
+    {
+      "nodeId": "1427081969",
+      "elevationMeters": 75.0
+    }
+  ]
+}
