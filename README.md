@@ -19,6 +19,7 @@ Requires Node.js 22+.
 ```bash
 npm install
 npm run dev
+npm run test
 npm run build
 ```
 
@@ -28,12 +29,12 @@ npm run build
 - S / Down: brake
 - A / Left and D / Right: steer
 - Touch controls are shown below the game on mobile.
-- Stop near the fuel station on the left side of the road to refuel.
-- Reach the delivery point before the countdown reaches zero.
+- Start the mission when ready; Esc pauses it. Stop in the green bay on the left side of the road to refuel.
+- Brake to a stop in the gold delivery bay on the right before the countdown reaches zero. The prototype supports both WebGL 2 (3D) and a lightweight perspective Canvas 2D renderer.
 
 ## Current status
 
-This is an **early playable prototype** with a fictional test track, simple vehicle and traffic models, fuel, timer, and delivery reward. The displayed ROUTE 401 is a thematic reference, **not a geographically accurate reconstruction**. The road network, real signage, verified places, elevation and realistic traffic are planned for later iterations.
+This is an **early playable prototype** with a real Highway 401 pilot centerline, arcade motorcycle and simulated traffic, meaningful fuel consumption, timed delivery, damage and locally saved delivery records. The pilot uses a real OSM Route 401 corridor and sampled Copernicus DEM heights; signs, station structure, terrain away from the centerline, delivery point and traffic are procedural. The complete national road network, official signs, tambon-level destinations and detailed steering physics remain future stages.
 
 ## Game design
 
@@ -41,7 +42,7 @@ See [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
 
 ## Map licensing
 
-Future use of OpenStreetMap data requires attribution and compliance with ODbL. No real OSM road dataset is included in this prototype.
+Future use of OpenStreetMap data requires attribution and compliance with ODbL. A limited, attributed OSM pilot dataset is included; see [data provenance](src/data/README.md) and [Alpha 0.3](docs/ALPHA_03.md). An offline importer and synthetic tests are described in [docs/MAP_PIPELINE.md](docs/MAP_PIPELINE.md).
 
 ## License
 
