@@ -1,4 +1,5 @@
 import { Text } from '@react-three/drei';
+import { roadHeight } from '../game/roadConditions';
 export function Car({x,z,color='#f4f7f8',scale=1}:{x:number;z:number;color?:string;scale?:number}) {
   return <group position={[x,0.5,z]} scale={scale}>
     <mesh castShadow position={[0,.5,0]}><boxGeometry args={[2.1,1.1,4.3]}/><meshStandardMaterial color={color}/></mesh>
@@ -9,7 +10,7 @@ export function Car({x,z,color='#f4f7f8',scale=1}:{x:number;z:number;color?:stri
   </group>;
 }
 function Sign({z,label,number}:{z:number;label:string;number:string}){
- return <group position={[-10,0,z]}>
+ return <group position={[-10,roadHeight(z),z]}>
    <mesh position={[0,3,0]}><boxGeometry args={[.14,6,.14]}/><meshStandardMaterial color="#b8c2ca"/></mesh>
    <mesh position={[0,5.5,0]}><boxGeometry args={[5,1.8,.2]}/><meshStandardMaterial color="#16734d"/></mesh>
    <Text position={[0,5.7,.14]} fontSize={.44} color="white" anchorX="center">{label}</Text>
@@ -25,6 +26,7 @@ export function Roadside(){
    </group>)}
  </group>)}
  <Sign z={-24} label="NAKHON SI THAMMARAT" number="401"/>
- <Sign z={-112} label="DELIVERY AHEAD" number="401"/>
+ <Sign z={-50} label="FUEL • LEFT" number="401"/>
+ <Sign z={-153} label="DELIVERY • RIGHT" number="401"/>
  </>;
 }
