@@ -6,27 +6,20 @@
 ## Branches
 - `main`: public GitHub Pages deployment branch; owner-approved releases only.
 - `develop`: integration and verification branch; no Pages deployment.
-- `feature/*`: isolated development work, merged into `develop` after review.
+- `feature/*`: isolated development work and validation.
 
-## Phase 1 — Game foundation
-- [x] Establish non-deploy branches.
-- [x] Extract gameplay tuning, road conditions, and economy calculations into TypeScript modules.
-- [ ] Extract vehicle controller and scene rendering from `App.tsx`.
-- [ ] Add automated tests and CI checks on feature/develop branches.
-- [ ] Review performance and mobile input behavior.
+## Training prototype
+- [x] Extract gameplay tuning, road conditions, economy, mission rules, and vehicle controls.
+- [x] Separate renderers from a shared fixed-step simulation.
+- [x] Add original low-poly motorcycle, helmeted delivery rider, box, brake light, wheel motion, lean and chase camera.
+- [x] Implement a Canvas 2D perspective fallback for devices without WebGL 2.
+- [x] Require reaching a fuel bay and stopping on the delivery side before timeout.
+- [x] Add pause/reset, touch/keyboard controls, deterministic simulated traffic, damage and net earnings.
+- [x] Add basic procedural grade and rough-road segments.
+- [x] Add unit tests and non-deploy GitHub Actions checks.
+- [ ] Complete interactive browser playtest on a WebGL-capable device and mobile touch-test.
 
-## Future phases
-Vehicle physics → real road data pipeline → terrain and signs → traffic simulation → delivery economy and save data → QA and owner-approved release.
-
-## Data quality
-The current route, terrain, buildings, and signage are fictional prototype assets. Do not label them geographically accurate until source data has been validated. Future OSM-based data requires attribution and license review.
-
-## Rider motorcycle milestone
-- [x] Replace the player car with an original low-poly underbone-style motorcycle and helmeted delivery rider.
-- [x] Add insulated parcel box, headlamp and braking tail lamp.
-- [x] Animate wheels, steering, leaning and subtle suspension motion.
-- [x] Synchronize chase camera and vehicle model with the updated physics state.
-- [ ] Validate appearance, handling, and mobile performance in a browser playtest.
-- [ ] Replace prototype motorcycle physics with validated two-wheel dynamics and road-specific handling.
+## Real data milestones
+See [MAP_PIPELINE.md](MAP_PIPELINE.md). Offline source importer and synthetic validation fixture are present. Real road extracts, verified public destinations, terrain data, intersections, road streaming and nationwide coverage are not included yet.
 
 **Release gate:** No merge to main or GitHub Pages deployment without owner approval.
