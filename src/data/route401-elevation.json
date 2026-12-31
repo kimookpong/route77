@@ -1,0 +1,313 @@
+{
+  "source": "Open-Meteo Elevation API",
+  "dataset": "Copernicus DEM GLO-90 2021",
+  "doi": "https://doi.org/10.5270/ESA-c5d3d65",
+  "url": "https://open-meteo.com/en/docs/elevation-api",
+  "retrieved": "2026-12-31",
+  "samples": [
+    {
+      "id": "3470328028",
+      "elevationMeters": 69.0
+    },
+    {
+      "id": "4995611185",
+      "elevationMeters": 69.0
+    },
+    {
+      "id": "260308711",
+      "elevationMeters": 65.0
+    },
+    {
+      "id": "3463639865",
+      "elevationMeters": 64.0
+    },
+    {
+      "id": "260308710",
+      "elevationMeters": 65.0
+    },
+    {
+      "id": "1561652106",
+      "elevationMeters": 65.0
+    },
+    {
+      "id": "3470328243",
+      "elevationMeters": 64.0
+    },
+    {
+      "id": "1578550292",
+      "elevationMeters": 62.0
+    },
+    {
+      "id": "3470328074",
+      "elevationMeters": 62.0
+    },
+    {
+      "id": "3463639861",
+      "elevationMeters": 64.0
+    },
+    {
+      "id": "3470328249",
+      "elevationMeters": 64.0
+    },
+    {
+      "id": "260308709",
+      "elevationMeters": 69.0
+    },
+    {
+      "id": "3463639858",
+      "elevationMeters": 69.0
+    },
+    {
+      "id": "9455600878",
+      "elevationMeters": 64.0
+    },
+    {
+      "id": "3463639854",
+      "elevationMeters": 64.0
+    },
+    {
+      "id": "3470328079",
+      "elevationMeters": 64.0
+    },
+    {
+      "id": "9455600903",
+      "elevationMeters": 64.0
+    },
+    {
+      "id": "702917187",
+      "elevationMeters": 64.0
+    },
+    {
+      "id": "3470328015",
+      "elevationMeters": 64.0
+    },
+    {
+      "id": "260308707",
+      "elevationMeters": 62.0
+    },
+    {
+      "id": "9455600902",
+      "elevationMeters": 62.0
+    },
+    {
+      "id": "4995611178",
+      "elevationMeters": 62.0
+    },
+    {
+      "id": "9455600901",
+      "elevationMeters": 61.0
+    },
+    {
+      "id": "260308706",
+      "elevationMeters": 65.0
+    },
+    {
+      "id": "12673501005",
+      "elevationMeters": 62.0
+    },
+    {
+      "id": "3470328255",
+      "elevationMeters": 62.0
+    },
+    {
+      "id": "3463639837",
+      "elevationMeters": 62.0
+    },
+    {
+      "id": "9455600890",
+      "elevationMeters": 64.0
+    },
+    {
+      "id": "3470328233",
+      "elevationMeters": 64.0
+    },
+    {
+      "id": "260308705",
+      "elevationMeters": 64.0
+    },
+    {
+      "id": "1578550314",
+      "elevationMeters": 66.0
+    },
+    {
+      "id": "1561651397",
+      "elevationMeters": 70.0
+    },
+    {
+      "id": "4036012920",
+      "elevationMeters": 70.0
+    },
+    {
+      "id": "260308704",
+      "elevationMeters": 70.0
+    },
+    {
+      "id": "4036012966",
+      "elevationMeters": 84.0
+    },
+    {
+      "id": "3463639826",
+      "elevationMeters": 75.0
+    },
+    {
+      "id": "3463639821",
+      "elevationMeters": 92.0
+    },
+    {
+      "id": "260308703",
+      "elevationMeters": 83.0
+    },
+    {
+      "id": "260308702",
+      "elevationMeters": 85.0
+    },
+    {
+      "id": "9455601073",
+      "elevationMeters": 85.0
+    },
+    {
+      "id": "608188203",
+      "elevationMeters": 89.0
+    },
+    {
+      "id": "255448378",
+      "elevationMeters": 96.0
+    },
+    {
+      "id": "702370569",
+      "elevationMeters": 96.0
+    },
+    {
+      "id": "3203320296",
+      "elevationMeters": 125.0
+    },
+    {
+      "id": "255448379",
+      "elevationMeters": 125.0
+    },
+    {
+      "id": "3462090649",
+      "elevationMeters": 125.0
+    },
+    {
+      "id": "702370568",
+      "elevationMeters": 109.0
+    },
+    {
+      "id": "9177435421",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": "702370567",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": "255448380",
+      "elevationMeters": 163.0
+    },
+    {
+      "id": "9177435420",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": "702370566",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": "9177435419",
+      "elevationMeters": 180.0
+    },
+    {
+      "id": "9177435418",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": "9177435422",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": "255448381",
+      "elevationMeters": 167.0
+    },
+    {
+      "id": "702370565",
+      "elevationMeters": 167.0
+    },
+    {
+      "id": "260308701",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": "255448382",
+      "elevationMeters": 187.0
+    },
+    {
+      "id": "702370564",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": "255448383",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": "702370563",
+      "elevationMeters": 205.0
+    },
+    {
+      "id": "3462090666",
+      "elevationMeters": 205.0
+    },
+    {
+      "id": "702370562",
+      "elevationMeters": 184.0
+    },
+    {
+      "id": "3462090648",
+      "elevationMeters": 189.0
+    },
+    {
+      "id": "255448384",
+      "elevationMeters": 189.0
+    },
+    {
+      "id": "3203320299",
+      "elevationMeters": 185.0
+    },
+    {
+      "id": "702370561",
+      "elevationMeters": 245.0
+    },
+    {
+      "id": "3462090641",
+      "elevationMeters": 245.0
+    },
+    {
+      "id": "11204381916",
+      "elevationMeters": 248.0
+    },
+    {
+      "id": "255448385",
+      "elevationMeters": 248.0
+    },
+    {
+      "id": "11204381917",
+      "elevationMeters": 248.0
+    },
+    {
+      "id": "11204381918",
+      "elevationMeters": 248.0
+    },
+    {
+      "id": "7208434328",
+      "elevationMeters": 215.0
+    },
+    {
+      "id": "1427085225",
+      "elevationMeters": 215.0
+    },
+    {
+      "id": "663782405",
+      "elevationMeters": 215.0
+    }
+  ]
+}
