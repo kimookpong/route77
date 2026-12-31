@@ -1,4 +1,5 @@
 import { GAME_CONFIG } from './config';
+import { COURSE } from './course';
 import { evaluateMission, isAtFuelStation, type FailureReason } from './missionRules';
 import { getRoadCondition } from './roadConditions';
 import { initialTelemetry, type Telemetry } from './telemetry';
@@ -37,16 +38,16 @@ export function stepGame(state: GameState, controls: DrivingControls, seconds: n
   const road = getRoadCondition(vehicle.z);
   telemetry.road = road.label;
   telemetry.traffic = road.traffic;
-  telemetry.fuel = Math.max(0, telemetry.fuel - Math.hypot(vehicle.x-state.vehicle.x, vehicle.z-state.vehicle.z)*road.fuelMultiplier);
+  telemetry.fuel = Math.max(0, telemetry.fuel - Math.hypot((vehicle.x-state.vehicle.x)/COURSE.worldScale, vehicle.z-state.vehicle.z)*road.fuelMultiplier);
   telemetry.remaining = Math.max(0, telemetry.remaining-dt);
   if (road.type === 'rough' && vehicle.speed > 9) telemetry.damage = Math.min(100, telemetry.damage + dt * (vehicle.speed-9)*0.9);
   const traffic = state.traffic.map(car => {
-    let z = car.z - car.speed * dt;
+    let z = car.z - car.speed * dt / COURSE.worldScale;
     if (z < -236) z = 22;
     if (z > 24) z = -224;
     return { ...car, z };
   });
-  if (collisionCooldown <= 0 && traffic.some(car => Math.abs(car.z-vehicle.z)<3.2 && Math.abs(car.x-vehicle.x)<1.6)) {
+  if (collisionCooldown <= 0 && traffic.some(car => Math.abs(car.z-vehicle.z)*COURSE.worldScale<3.2 && Math.abs(car.x-vehicle.x)<1.6)) {
     vehicle.speed = 0;
     telemetry.damage = Math.min(100, telemetry.damage + GAME_CONFIG.collisionDamage);
     telemetry.remaining = Math.max(0, telemetry.remaining-GAME_CONFIG.collisionPenaltySeconds);
@@ -72,6 +73,6 @@ export function stepGame(state: GameState, controls: DrivingControls, seconds: n
     telemetry.message = result.status === 'failed' ? failureMessages[result.reason] : 'ส่งพัสดุสำเร็จ!';
   }
   telemetry.speed = Math.round(vehicle.speed * 3.6);
-  telemetry.distance = Math.max(0, Math.round((5-vehicle.z)*10)/10);
+  telemetry.distance = Math.max(0, Math.round((5-vehicle.z)*COURSE.worldScale*10)/10);
   return { vehicle, telemetry, traffic, collisionCooldown, refueled };
 }

@@ -34,7 +34,7 @@ npm run build
 
 ## Current status
 
-This is an **early playable prototype** with a fictional test track, arcade motorcycle and simulated traffic, meaningful fuel consumption, timed delivery, damage and locally saved delivery records. The displayed ROUTE 401 is a thematic reference, **not a geographically accurate reconstruction**. The road network, real signage, verified places, elevation and realistic traffic are planned for later iterations.
+This is an **early playable prototype** with a real Highway 401 pilot centerline, arcade motorcycle and simulated traffic, meaningful fuel consumption, timed delivery, damage and locally saved delivery records. The pilot uses a real OSM Route 401 corridor and sampled Copernicus DEM heights; signs, station structure, terrain away from the centerline, delivery point and traffic are procedural. The complete national road network, official signs, tambon-level destinations and detailed steering physics remain future stages.
 
 ## Game design
 
@@ -42,7 +42,7 @@ See [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
 
 ## Map licensing
 
-Future use of OpenStreetMap data requires attribution and compliance with ODbL. No real OSM road dataset is included in this prototype. An offline importer and synthetic tests are described in [docs/MAP_PIPELINE.md](docs/MAP_PIPELINE.md).
+Future use of OpenStreetMap data requires attribution and compliance with ODbL. A limited, attributed OSM pilot dataset is included; see [data provenance](src/data/README.md) and [Alpha 0.3](docs/ALPHA_03.md). An offline importer and synthetic tests are described in [docs/MAP_PIPELINE.md](docs/MAP_PIPELINE.md).
 
 ## License
 

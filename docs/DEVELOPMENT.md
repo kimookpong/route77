@@ -20,6 +20,6 @@
 - [ ] Complete interactive browser playtest on a WebGL-capable device and mobile touch-test.
 
 ## Real data milestones
-See [MAP_PIPELINE.md](MAP_PIPELINE.md). Offline source importer and synthetic validation fixture are present. Real road extracts, verified public destinations, terrain data, intersections, road streaming and nationwide coverage are not included yet.
+See [MAP_PIPELINE.md](MAP_PIPELINE.md). Offline source importer and synthetic validation fixture are present. A single real road corridor and DEM sample profile are now included; see [Alpha 0.3](ALPHA_03.md). Verified tambon-level destinations, surveyed signs, intersections, road streaming and nationwide coverage remain pending.
 
 **Release gate:** No merge to main or GitHub Pages deployment without owner approval.

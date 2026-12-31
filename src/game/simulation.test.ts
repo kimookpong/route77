@@ -38,12 +38,12 @@ describe('shared simulation', () => {
   it('drives through the complete course, refuels and parks without teleporting', () => {
     let game: GameState = { ...createGame(), traffic: [] };
     // Approach the fuel bay slowly; the left starting lane is correctly aligned.
-    for(let i=0;i<800 && game.vehicle.z>-65;i++) game=stepGame(game,game.vehicle.speed<8?go:stop,.05);
+    for(let i=0;i<2400 && game.vehicle.z>-65;i++) game=stepGame(game,game.vehicle.speed<8?go:stop,.05);
     for(let i=0;i<80&&!game.refueled;i++) game=stepGame(game,stop,.05);
     expect(game.refueled).toBe(true);
     // Cross the road once stationary at the pump, then proceed to delivery.
     for(let i=0;i<240&&game.vehicle.x<3.2;i++) game=stepGame(game,{...go,steer:1},.05);
-    for(let i=0;i<1000&&game.vehicle.z>-171;i++) game=stepGame(game,game.vehicle.speed<8?go:stop,.05);
+    for(let i=0;i<3000&&game.vehicle.z>-171;i++) game=stepGame(game,game.vehicle.speed<8?go:stop,.05);
     for(let i=0;i<80&&!game.telemetry.delivered;i++) game=stepGame(game,stop,.05);
     expect(game.telemetry.delivered).toBe(true);
     expect(game.telemetry.fuel).toBeGreaterThan(0);

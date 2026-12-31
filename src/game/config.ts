@@ -1,4 +1,4 @@
-/** Arcade tuning for the fictional Route 401 training course, not real-world units. */
+/** Arcade tuning for the Route 401 pilot course, not real-world units. */
 export const GAME_CONFIG = {
   missionSeconds: 180,
   startingFuelPercent: 42,

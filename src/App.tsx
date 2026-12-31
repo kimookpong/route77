@@ -4,6 +4,7 @@ import { RenderGuard, supportsWebGL2 } from './components/RenderGuard';
 import { formatCountdown } from './game/economy';
 import { pressedKeys as keys, useDrivingInput } from './game/input';
 import { createGame, stepGame } from './game/simulation';
+import { COURSE, REAL_LENGTH_METERS, WORLD_LENGTH } from './game/course';
 
 const Scene3D=lazy(()=>import('./components/Scene3D'));
 
@@ -23,6 +24,7 @@ export default function App(){
   const game=useRef(createGame());
   const [data,setData]=useState(game.current.telemetry);
   const [phase,setPhase]=useState<Phase>('ready');
+  const [cameraMode,setCameraMode]=useState<'chase'|'rider'>('chase');
   const [mode,setMode]=useState<Mode>(()=>supportsWebGL2()?'3d':'lite');
   const [record,setRecord]=useState(readRecord);
   const recordRef=useRef(record);
@@ -90,29 +92,31 @@ export default function App(){
     <header>
       <div><b className="logo">ROUTE<span>77</span></b><small>THAILAND RIDER DELIVERY SIMULATOR</small></div>
       <div className="header-actions">
+        {mode==='3d'&&<button className="secondary" onClick={()=>setCameraMode(c=>c==='chase'?'rider':'chase')}>{cameraMode==='chase'?'มุมไรเดอร์':'มุมตามหลัง'}</button>}
         <button className="secondary" onClick={()=>{if(mode==='3d'){setMode('lite');setRenderNotice('');}else if(supportsWebGL2()){setMode('3d');setRenderNotice('');}else useLite();}}>{mode==='3d'?'กราฟิกเบา':'ลองโหมด 3D'}</button>
         {phase==='running'&&<button className="secondary" onClick={pause}>หยุดชั่วคราว</button>}
         <button className="restart" onClick={reset}>เริ่มใหม่</button>
       </div>
     </header>
-    <section className="mission-strip"><div><span>สนามทดสอบ • ROUTE 401</span><strong>ส่งพัสดุ — นครศรีธรรมราช</strong></div><div className="record">ส่งสำเร็จ {record.deliveries} ครั้ง · สถิติ ฿{record.best.toLocaleString('th-TH')}</div></section>
+    <section className="mission-strip"><div><span>{COURSE.district} • เส้นทางนำร่อง</span><strong>{COURSE.name}</strong></div><div className="record">ส่งสำเร็จ {record.deliveries} ครั้ง · สถิติ ฿{record.best.toLocaleString('th-TH')}</div></section>
     <section className="dashboard">
       <div><span>เวลาคงเหลือ</span><strong className={data.remaining<30?'danger':''}>{formatCountdown(data.remaining)}</strong></div>
       <div><span>ความเร็ว</span><strong>{data.speed} <em>km/h</em></strong></div>
       <div><span>น้ำมัน</span><strong className={data.fuel<15?'danger':''}>{Math.ceil(data.fuel)}%</strong><div className="meter"><i style={{width:data.fuel+'%',background:data.fuel<15?'#ff6464':'#f6bc43'}}/></div></div>
       <div><span>สภาพรถ</span><strong className={data.damage>50?'danger':''}>{Math.round(100-data.damage)}%</strong><div className="meter"><i style={{width:100-data.damage+'%',background:'#6cc6a5'}}/></div></div>
-      <div><span>ระยะทาง</span><strong>{data.distance.toFixed(1)} <em>หน่วยเกม</em></strong></div>
+      <div><span>ระยะทาง</span><strong>{data.distance.toFixed(1)} <em>เมตรในเกม</em></strong></div>
       <div><span>รายได้สุทธิ</span><strong>฿{data.money.toLocaleString('th-TH')}</strong></div>
     </section>
     <div className="viewport">
-      {mode==='3d'?<RenderGuard onError={useLite}><Suspense fallback={<WorldLite game={game}/>}><Scene3D game={game} onUnavailable={useLite}/></Suspense></RenderGuard>:<WorldLite game={game}/>}
-      <div className="hint">401 · {mode==='3d'?'3D':'กราฟิกเบา'} · สนามจำลอง</div>
+      {mode==='3d'?<RenderGuard onError={useLite}><Suspense fallback={<WorldLite game={game}/>}><Scene3D game={game} onUnavailable={useLite} cameraMode={cameraMode}/></Suspense></RenderGuard>:<WorldLite game={game}/>}
+      <div className="hint">401 · {mode==='3d'?'3D':'กราฟิกเบา'} · แนวถนนจริง</div>
+      <div className="map-credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · Copernicus DEM / Open-Meteo</div>
       <div className="status" role="status">{data.message} · {data.road} · จราจร{data.traffic}</div>
       {phase!=='running'&&<div className="end">
         <div className="briefing">
           <span className="eyebrow">{phase==='ready'?'ภารกิจฝึกขับ':phase==='paused'?'หยุดชั่วคราว':data.delivered?'MISSION COMPLETE':'MISSION FAILED'}</span>
           <h2>{phase==='ready'?'พร้อมออกส่งพัสดุ?':phase==='paused'?'พักการเดินทาง':data.delivered?'ส่งพัสดุสำเร็จ!':'ส่งพัสดุไม่สำเร็จ'}</h2>
-          {phase==='ready'?<p>ขับตามป้าย 401 แวะเติมน้ำมันด้านซ้าย แล้วจอดส่งพัสดุด้านขวาก่อนหมดเวลา ระวังรถที่สวนมาและถนนขรุขระ</p>:phase==='paused'?<p>เวลาและน้ำมันหยุดชั่วคราว กดเล่นต่อเมื่อพร้อม</p>:<p>{data.message} {data.delivered?'รายได้สุทธิ ฿'+data.money.toLocaleString('th-TH'):''}</p>}
+          {phase==='ready'?<p>ขับตามป้าย 401 แวะเติมน้ำมันด้านซ้าย แล้วจอดส่งพัสดุด้านขวาก่อนหมดเวลา ระวังรถที่สวนมาและทางโค้ง</p>:phase==='paused'?<p>เวลาและน้ำมันหยุดชั่วคราว กดเล่นต่อเมื่อพร้อม</p>:<p>{data.message} {data.delivered?'รายได้สุทธิ ฿'+data.money.toLocaleString('th-TH'):''}</p>}
           <button onClick={phase==='ended'?reset:start}>{phase==='ready'?'เริ่มภารกิจ':phase==='paused'?'เล่นต่อ':'เล่นอีกครั้ง'}</button>
         </div>
       </div>}
@@ -122,6 +126,6 @@ export default function App(){
       <div className="instructions"><b>ควบคุม</b> W / ↑ เร่ง · S / ↓ เบรก · A,D / ←,→ เลี้ยว · Esc หยุด<br/>จอดในแถบสีเขียวด้านซ้ายเพื่อเติมน้ำมัน ฿120 และแถบสีทองด้านขวาเพื่อส่งพัสดุ</div>
       <div className="controls"><div>{hold('left','◀')}{hold('right','▶')}</div><div>{hold('go','▲ เร่ง')}{hold('brake','▼ เบรก')}</div></div>
     </footer>
-    <p className="disclaimer">ROUTE77 Alpha • สนาม เส้นทาง ภูมิประเทศ และจราจรเป็นฉากจำลองเพื่อทดสอบระบบ ยังไม่ได้เชื่อมข้อมูลถนนจริง</p>
+    <p className="disclaimer">ROUTE77 Alpha 0.3 • แนวถนนจริง {(REAL_LENGTH_METERS/1000).toFixed(1)} กม. ย่อเป็น {WORLD_LENGTH} ม. • จุดส่ง ป้าย อาคาร และจราจรจำลอง • <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors (ODbL)</a> · <a href="https://open-meteo.com/en/docs/elevation-api" target="_blank" rel="noreferrer">Copernicus DEM / Open-Meteo</a></p>
   </main>;
 }
